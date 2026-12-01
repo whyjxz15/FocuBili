@@ -55,6 +55,7 @@ class _SubscriptionUpdatesPageState extends State<SubscriptionUpdatesPage>
   bool _unreadOnly = false, _todayOnly = false, _busy = false;
   bool _settingsOpen = false;
   String? _sourceKey;
+  SubscriptionKind? _kindFilter;
   final _scrollController = ScrollController();
   final Set<String> _selected = {};
   final _selectionRange = SelectionRangeSnapshot();
@@ -276,6 +277,11 @@ class _SubscriptionUpdatesPageState extends State<SubscriptionUpdatesPage>
           .toSet()
           .containsAll(presented);
 
+  // Category chips matter only when both source kinds exist side by side.
+  bool get _hasBothKinds =>
+      _service.sources.any((s) => s.kind == SubscriptionKind.creator) &&
+      _service.sources.any((s) => s.kind == SubscriptionKind.collection);
+
   List<SubscriptionFeedItem> _itemsForFilters() {
     final today = DateTime.now();
     // A deleted source cannot strand the feed behind an invisible filter.
@@ -283,11 +289,14 @@ class _SubscriptionUpdatesPageState extends State<SubscriptionUpdatesPage>
         ? _sourceKey
         : null;
     if (key == null) _sourceKey = null;
+    final kinds = {for (final s in _service.sources) s.key: s.kind};
+    final kind = kinds.containsValue(_kindFilter) ? _kindFilter : null;
     return _service.feed
         .where(
           (item) =>
               _visibleInGlobalFilters(item, today) &&
-              (key == null || item.sources.containsKey(key)),
+              (key == null || item.sources.containsKey(key)) &&
+              (kind == null || item.sources.keys.any((k) => kinds[k] == kind)),
         )
         .toList();
   }
@@ -317,7 +326,12 @@ class _SubscriptionUpdatesPageState extends State<SubscriptionUpdatesPage>
     var rows = 1;
     var used = 0.0;
     var lineHeight = 48.0;
-    final labels = ['仅未读', '今日发布', markReadLabel];
+    final labels = [
+      if (_hasBothKinds) ...['UP 主投稿', '合集'],
+      '仅未读',
+      '今日发布',
+      markReadLabel,
+    ];
     for (var i = 0; i < labels.length; i++) {
       final painter = TextPainter(
         text: TextSpan(
@@ -327,10 +341,12 @@ class _SubscriptionUpdatesPageState extends State<SubscriptionUpdatesPage>
         textDirection: Directionality.of(context),
         textScaler: scaler,
       )..layout();
-      final width =
-          painter.width +
-          40 +
-          (i == 0 && _unreadOnly || i == 1 && _todayOnly ? 20 : 0);
+      final selected =
+          (labels[i] == '仅未读' && _unreadOnly) ||
+          (labels[i] == '今日发布' && _todayOnly) ||
+          (labels[i] == 'UP 主投稿' && _kindFilter == SubscriptionKind.creator) ||
+          (labels[i] == '合集' && _kindFilter == SubscriptionKind.collection);
+      final width = painter.width + 40 + (selected ? 20 : 0);
       if (painter.height + 24 > lineHeight) lineHeight = painter.height + 24;
       if (used > 0 && used + 8 + width > available) {
         rows++;
@@ -374,6 +390,24 @@ class _SubscriptionUpdatesPageState extends State<SubscriptionUpdatesPage>
           spacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            if (_hasBothKinds) ...[
+              FilterChip(
+                label: const Text('UP 主投稿'),
+                selected: _kindFilter == SubscriptionKind.creator,
+                onSelected: (value) => setState(() {
+                  _kindFilter = value ? SubscriptionKind.creator : null;
+                  _endSelection();
+                }),
+              ),
+              FilterChip(
+                label: const Text('合集'),
+                selected: _kindFilter == SubscriptionKind.collection,
+                onSelected: (value) => setState(() {
+                  _kindFilter = value ? SubscriptionKind.collection : null;
+                  _endSelection();
+                }),
+              ),
+            ],
             FilterChip(
               label: const Text('仅未读'),
               selected: _unreadOnly,

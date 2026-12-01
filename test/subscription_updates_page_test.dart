@@ -150,6 +150,56 @@ void main() {
     expect(service.feed.every((item) => item.readAt != null), isTrue);
   });
 
+  testWidgets('kind chips split creator posts and collection updates', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(430, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final content = Content()
+      ..pages[1] = [
+        [item('creator-baseline')],
+      ]
+      ..pages[2] = [
+        [item('season-baseline')],
+      ];
+    final service = SubscriptionService(contentService: content);
+    addTearDown(service.dispose);
+    await service.addSource(source(1));
+    await service.addSource(source(2, collection: true));
+    await service.setEnabled(true);
+    service.setForeground(true);
+    await service.refresh(manual: true);
+    content.pages[1] = [
+      [item('post-alpha'), item('creator-baseline')],
+    ];
+    content.pages[2] = [
+      [item('season-beta'), item('season-baseline')],
+    ];
+    await service.refresh(manual: true);
+    service.setForeground(false);
+    await tester.pumpWidget(
+      MaterialApp(home: SubscriptionUpdatesPage(service: service)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('post-alpha'), findsOneWidget);
+    expect(find.text('season-beta'), findsOneWidget);
+
+    await tester.tap(find.text('UP 主投稿'));
+    await tester.pumpAndSettle();
+    expect(find.text('post-alpha'), findsOneWidget);
+    expect(find.text('season-beta'), findsNothing);
+
+    await tester.tap(find.text('合集'));
+    await tester.pumpAndSettle();
+    expect(find.text('post-alpha'), findsNothing);
+    expect(find.text('season-beta'), findsOneWidget);
+
+    await tester.tap(find.text('合集'));
+    await tester.pumpAndSettle();
+    expect(find.text('post-alpha'), findsOneWidget);
+    expect(find.text('season-beta'), findsOneWidget);
+  });
+
   testWidgets('feed uncheck sweep stays at zero through day and read headers', (
     tester,
   ) async {
