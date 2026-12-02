@@ -126,7 +126,7 @@ jobs:
           PY
 
       - name: Upload debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: focubili-debug-apk
           path: |
@@ -166,7 +166,7 @@ jobs:
           flutter build windows --debug --no-pub
 
       - name: Upload Windows debug build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: focubili-debug-windows
           path: build/windows/x64/runner/Debug
@@ -180,7 +180,7 @@ jobs:
       - name: Verify Windows native timer callback and cancellation
         run: python tool/run_native_subscription_probe.py build/windows/x64/runner/Debug/FocuBili.exe build/native-subscription/windows.log
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: native-subscription-windows-${{ github.sha }}

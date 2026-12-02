@@ -208,14 +208,14 @@ jobs:
             test -f "$f" || continue
             head -c 22000 "$f"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: apple-diagnostics-${{ matrix.platform }}-${{ github.sha }}
           path: build/apple-diagnostics/
           if-no-files-found: ignore
           retention-days: 7
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: focubili-apple-${{ matrix.platform }}-${{ inputs.source_sha || github.sha }}
           path: build/apple/

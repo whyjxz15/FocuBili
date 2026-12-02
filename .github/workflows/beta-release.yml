@@ -112,7 +112,7 @@ jobs:
           Path("ci-verification.json").write_text(json.dumps(
               {"sourceSha": source, "runs": {"ci.yml": ci_id}, mode: True}, indent=2) + "\n")
           PYCODE
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: focubili-beta-metadata
           path: |
@@ -192,7 +192,7 @@ jobs:
           python3 tool/beta_release.py android --plan metadata/beta-plan.json --apk staging/android/app-release.apk --aapt "$build_tools/aapt" --apksigner "$build_tools/apksigner" --output staging/android/android-beta-verification.json
           cp metadata/ci-verification.json staging/
           python3 tool/beta_release.py stage --plan metadata/beta-plan.json --folder staging --output release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: focubili-beta-candidate-${{ inputs.source_sha }}
           path: release/*
