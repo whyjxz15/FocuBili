@@ -94,7 +94,7 @@ jobs:
       SOURCE_SHA: ${{ inputs.source_sha }}
       WORKFLOW_SHA: ${{ github.sha }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: focubili-macos-1.8.0-build27-${{ inputs.source_sha }}
           path: candidate-package
