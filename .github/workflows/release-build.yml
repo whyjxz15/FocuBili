@@ -163,7 +163,7 @@ jobs:
           python3 tool/beta_release.py android --beta-number "$BETA_NUMBER" --source-sha "$(git rev-parse HEAD)" --apk build/app/outputs/flutter-apk/app-release.apk --aapt "$build_tools/aapt" --apksigner "$build_tools/apksigner" --output build/app/outputs/flutter-apk/android-beta-verification.json
 
       - name: Upload release APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: focubili-release-android
           path: |
@@ -248,7 +248,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Windows release packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: focubili-release-windows
           path: |

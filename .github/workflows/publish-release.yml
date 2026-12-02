@@ -72,7 +72,7 @@ jobs:
           PHASE: ${{ inputs.linux_v181_phase }}
           EXPECTED_SHA: ${{ inputs.expected_sha256 }}
         run: python3 tool/replace_linux_v181.py "$PHASE" --expected-sha "$EXPECTED_SHA"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: linux-v181-replacement-${{ github.run_id }}
@@ -173,7 +173,7 @@ jobs:
 
       - name: Save v1.9.0 correction checkpoints
         if: always() && steps.release.outputs.full_version == '1.9.0+32'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: v190-build32-correction-${{ github.run_id }}-${{ github.run_attempt }}
           path: build/v190-correction/

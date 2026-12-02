@@ -76,7 +76,7 @@ jobs:
           pgrep -f '/FocuBili.app/Contents/MacOS/FocuBili'
           screencapture -x build/apple/macos-launch.png
           pkill -f '/FocuBili.app/Contents/MacOS/FocuBili' || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: focubili-macos-1.8.0-build27-${{ inputs.source_sha }}
           path: build/apple/
