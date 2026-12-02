@@ -1,0 +1,18 @@
+# 放在 .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: "gradle"        # App 用的库和 Gradle 插件
+    directory: "/"
+    schedule:
+      interval: "monthly"              # 每月检查一次
+    open-pull-requests-limit: 5        # 同时最多开 5 个 PR
+    groups:
+      gradle-minor-patch:              # 小版本升级合成一个 PR
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"           # 大版本升级不自动提（AGP、Kotlin 这类大升级要手动做）
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: "github-actions"  # 工作流里用的 actions/checkout 等
+    directory: "/"
+    schedule:
+      interval: "monthly"
